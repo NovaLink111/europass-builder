@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Europass CV &amp; Cover Letter Builder</title>
+<style>
+  :root{
+    --ink:#16202b;
+    --ink-soft:#4b5a68;
+    --blue:#0b3d91;
+    --blue-deep:#082c69;
+    --blue-pale:#eaf1fb;
+    --blue-line:#c7d7ee;
+    --gold:#ffcc00;
+    --paper:#ffffff;
+    --canvas:#eef1f5;
+    --ok:#1a7a4c;
+    --warn:#b5432b;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:Arial, Helvetica, "Liberation Sans", sans-serif;
+    background:var(--canvas);
+    color:var(--ink);
+  }
+
+  /* ---------- App chrome ---------- */
+  .topbar{
+    background:var(--blue-deep);
+    color:#fff;
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+    position:sticky;
+    top:0;
+    z-index:50;
+    border-bottom:3px solid var(--gold);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px;}
+  .brand .mark{
+    width:28px;height:28px;border-radius:50%;
+    background:conic-gradient(var(--gold) 0 0), var(--blue);
+    background-blend-mode:normal;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:13px;color:var(--blue-deep);font-weight:900;
+    box-shadow:0 0 0 2px rgba(255,255,255,.25) inset;
+  }
+  .brand small{display:block;font-weight:400;color:#cddcf5;font-size:11px;}
+
+  .doctabs{display:flex;gap:6px;margin-left:8px;}
+  .doctabs button{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.25);
+    color:#fff;
+    padding:8px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    font-size:13px;
+    font-weight:600;
+  }
+  .doctabs button.active{background:var(--gold);color:var(--blue-deep);border-color:var(--gold);}
+
+  .topbar .spacer{flex:1;}
+  .toolbtn{
+    background:transparent;
+    border:1px solid rgba(255,255,255,.4);
+    color:#fff;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:12.5px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .toolbtn:hover{background:rgba(255,255,255,.12);}
+  .toolbtn.primary{background:var(--gold);color:var(--blue-deep);border-color:var(--gold);font-weight:700;}
+  .toolbtn.primary:hover{filter:brightness(0.95);}
+
+  /* ---------- Layout ---------- */
+  .app{
+    display:grid;
+    grid-template-columns:minmax(340px,460px) 1fr;
+    gap:0;
+    min-height:calc(100vh - 58px);
+  }
+  .editor{
+    background:var(--paper);
+    border-right:1px solid #dbe1e8;
+    padding:18px 18px 80px 18px;
+    overflow-y:auto;
+    max-height:calc(100vh - 58px);
+  }
+  .preview-pane{
+    background:var(--canvas);
+    padding:26px;
+    overflow-y:auto;
+    max-height:calc(100vh - 58px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .previewhead{
+    width:100%;
+    max-width:820px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .modeswitch{
+    display:inline-flex;
+    background:#dfe6ef;
+    border-radius:999px;
+    padding:3px;
+    gap:2px;
+  }
+  .modeswitch button{
+    border:none;background:transparent;padding:7px 14px;border-radius:999px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;
+  }
+  .modeswitch button.active{background:var(--blue);color:#fff;}
+  .previewhint{font-size:12px;color:var(--ink-soft);}
+
+  /* ---------- Editor form styling ---------- */
+  .section{
+    border:1px solid #e3e8ee;
+    border-radius:var(--radius);
+    margin-bottom:14px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .section > .sechead{
+    background:var(--blue-pale);
+    padding:10px 14px;
+    font-weight:700;
+    font-size:13.5px;
+    color:var(--blue-deep);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    cursor:pointer;
+    user-select:none;
+  }
+  .section > .sechead .chev{transition:transform .15s;}
+  .section.collapsed > .sechead .chev{transform:rotate(-90deg);}
+  .section > .secbody{padding:14px;}
+  .section.collapsed > .secbody{display:none;}
+
+  label{
+    display:block;
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--ink-soft);
+    margin:10px 0 4px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+  }
+  label:first-child{margin-top:0;}
+  input[type=text], input[type=date], input[type=email], input[type=tel], input[type=url], textarea, select{
+    width:100%;
+    padding:8px 10px;
+    border:1px solid #c9d2db;
+    border-radius:7px;
+    font-size:13.5px;
+    font-family:inherit;
+    color:var(--ink);
+    background:#fff;
+  }
+  textarea{resize:vertical;min-height:64px;line-height:1.4;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--ink-soft);}
+  .check input{width:auto;}
+
+  .entrycard{
+    border:1px dashed #cbd6e2;
+    border-radius:8px;
+    padding:12px;
+    margin-bottom:10px;
+    position:relative;
+    background:#fbfcfe;
+  }
+  .entrycard .rm{
+    position:absolute;top:8px;right:8px;
+    background:#fdecec;color:var(--warn);border:1px solid #f3c9c2;
+    border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer;font-weight:700;
+  }
+  .addbtn{
+    width:100%;
+    padding:9px;
+    border:1.5px dashed var(--blue);
+    background:#f4f8ff;
+    color:var(--blue);
+    border-radius:8px;
+    font-weight:700;
+    font-size:12.5px;
+    cursor:pointer;
+    margin-top:4px;
+  }
+  .addbtn:hover{background:var(--blue-pale);}
+
+  .photobox{display:flex;align-items:center;gap:12px;}
+  .photobox .thumb{
+    width:64px;height:64px;border-radius:8px;background:#e7ecf2;
+    display:flex;align-items:center;justify-content:center;font-size:10px;color:#8a97a6;
+    overflow:hidden;border:1px solid #d5dde5;flex-shrink:0;
+  }
+  .photobox .thumb img{width:100%;height:100%;object-fit:cover;}
+  .fileinp{font-size:12px;}
+  .tinybtn{
+    font-size:11px;background:none;border:1px solid #c9d2db;border-radius:6px;
+    padding:4px 8px;cursor:pointer;color:var(--ink-soft);
+  }
+
+  .langgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:6px;align-items:end;}
+  .langgrid label{margin:6px 0 2px;font-size:9.5px;}
+
+  /* ---------- CV Preview (Europass visual) ---------- */
+  .page{
+    width:794px;
+    min-height:1123px;
+    background:#fff;
+    box-shadow:0 2px 18px rgba(20,30,50,.18);
+    display:flex;
+  }
+  .cv-side{
+    width:270px;
+    background:var(--blue-deep);
+    color:#fff;
+    padding:30px 22px;
+  }
+  .cv-photo{
+    width:120px;height:120px;border-radius:10px;background:rgba(255,255,255,.12);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    margin-bottom:18px;border:2px solid rgba(255,255,255,.25);
+  }
+  .cv-photo img{width:100%;height:100%;object-fit:cover;}
+  .cv-photo .ph-init{font-size:34px;font-weight:700;color:#cddcf5;}
+  .cv-side h3{
+    font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--gold);
+    margin:20px 0 8px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:5px;
+  }
+  .cv-side h3:first-of-type{margin-top:0;}
+  .cv-contact-item{font-size:12px;line-height:1.6;color:#e8eefb;word-break:break-word;}
+  .cv-contact-item b{display:block;font-size:9.5px;color:#9fb6dd;font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+  .cv-lang-row{margin-bottom:8px;}
+  .cv-lang-name{font-size:12px;font-weight:700;color:#fff;}
+  .cv-lang-cefr{font-size:10px;color:#b9cced;display:flex;gap:6px;margin-top:2px;flex-wrap:wrap;}
+  .cv-lang-cefr span{background:rgba(255,255,255,.12);padding:1px 5px;border-radius:4px;}
+
+  .cv-main{flex:1;padding:34px 36px;}
+  .cv-name{font-size:28px;font-weight:800;color:var(--blue-deep);letter-spacing:.2px;line-height:1.15;}
+  .cv-jobtitle{font-size:14px;color:var(--gold);background:var(--blue-deep);display:inline-block;padding:3px 10px;border-radius:5px;margin-top:8px;font-weight:700;}
+  .cv-profile{margin-top:16px;font-size:12.5px;line-height:1.6;color:var(--ink-soft);}
+
+  .cv-section{margin-top:26px;}
+  .cv-section h2{
+    font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--blue-deep);
+    border-bottom:2px solid var(--blue-deep);padding-bottom:5px;margin:0 0 12px;
+  }
+  .cv-entry{margin-bottom:16px;display:grid;grid-template-columns:130px 1fr;gap:14px;}
+  .cv-entry .dates{font-size:11px;color:#fff;background:var(--blue);display:inline-block;padding:3px 8px;border-radius:5px;height:fit-content;font-weight:700;}
+  .cv-entry .content .title{font-size:13.5px;font-weight:700;color:var(--ink);}
+  .cv-entry .content .org{font-size:12px;color:var(--ink-soft);font-style:italic;margin-top:1px;}
+  .cv-entry .content .desc{font-size:12px;color:var(--ink-soft);margin-top:5px;line-height:1.55;white-space:pre-wrap;}
+  .cv-skillsline{font-size:12px;color:var(--ink-soft);line-height:1.6;margin-bottom:8px;}
+  .cv-skillsline b{color:var(--ink);}
+
+  .empty-note{color:#9aa7b4;font-size:12px;font-style:italic;}
+
+  /* ---------- ATS plain preview ---------- */
+  .ats-page{
+    width:794px;min-height:1123px;background:#fff;
+    box-shadow:0 2px 18px rgba(20,30,50,.18);
+    padding:48px 54px;
+    font-family:"Courier New", Consolas, monospace;
+    font-size:13px;
+    line-height:1.6;
+    color:#111;
+  }
+  .ats-page h1{font-size:19px;margin:0 0 2px;font-weight:700;}
+  .ats-page .atsline{margin:0 0 14px;font-size:12.5px;}
+  .ats-page h2{
+    font-size:13px;text-transform:uppercase;letter-spacing:.5px;
+    margin:22px 0 8px;padding-top:10px;border-top:1px solid #999;
+    font-weight:700;
+  }
+  .ats-page h2:first-of-type{border-top:none;padding-top:0;margin-top:16px;}
+  .ats-entry{margin-bottom:12px;}
+  .ats-entry .l1{font-weight:700;}
+  .ats-entry .l2{color:#333;}
+  .ats-entry .desc{white-space:pre-wrap;margin-top:3px;}
+  .ats-page ul{margin:4px 0;padding-left:20px;}
+
+  /* ---------- Cover letter preview ---------- */
+  .cl-page{
+    width:794px;min-height:1123px;background:#fff;
+    box-shadow:0 2px 18px rgba(20,30,50,.18);
+    padding:60px 64px;
+    font-size:13.5px;
+    line-height:1.7;
+    color:var(--ink);
+  }
+  .cl-sender{white-space:pre-line;font-size:13px;color:var(--ink-soft);}
+  .cl-sender .snm{font-size:15px;font-weight:800;color:var(--blue-deep);}
+  .cl-dateplace{margin-top:26px;font-size:13px;color:var(--ink-soft);}
+  .cl-recipient{margin-top:22px;white-space:pre-line;font-size:13px;}
+  .cl-subject{margin-top:22px;font-weight:700;}
+  .cl-body{margin-top:18px;}
+  .cl-body p{margin:0 0 14px;white-space:pre-wrap;}
+  .cl-sign{margin-top:30px;}
+  .cl-bar{height:4px;background:linear-gradient(90deg,var(--blue-deep),var(--blue) 60%,var(--gold));margin-bottom:26px;border-radius:2px;}
+
+  .ats-cl-page{
+    width:794px;min-height:1123px;background:#fff;
+    box-shadow:0 2px 18px rgba(20,30,50,.18);
+    padding:48px 54px;
+    font-family:"Courier New", Consolas, monospace;
+    font-size:13px;
+    line-height:1.65;
+    color:#111;
+    white-space:pre-wrap;
+  }
+
+  /* ---------- Footer help ---------- */
+  .helpline{max-width:820px;width:100%;font-size:11.5px;color:#68758a;margin-top:14px;text-align:center;}
+
+  /* ---------- Modal ---------- */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(10,15,25,.5);display:none;
+    align-items:center;justify-content:center;z-index:100;
+  }
+  .modal-bg.show{display:flex;}
+  .modal{background:#fff;border-radius:12px;padding:22px;max-width:420px;width:92%;}
+  .modal h3{margin:0 0 10px;font-size:15px;color:var(--blue-deep);}
+  .modal p{font-size:13px;color:var(--ink-soft);line-height:1.5;}
+  .modal .mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+  .modal button{padding:8px 14px;border-radius:7px;border:1px solid #ccc;background:#fff;cursor:pointer;font-size:12.5px;}
+  .modal button.go{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700;}
+
+  /* ---------- Print ---------- */
+  @media print{
+    .topbar, .editor, .previewhead, .helpline{display:none !important;}
+    body, .preview-pane{background:#fff !important;}
+    .app{display:block;}
+    .preview-pane{padding:0;max-height:none;overflow:visible;display:block;}
+    .page, .ats-page, .cl-page, .ats-cl-page{box-shadow:none;width:100%;min-height:0;}
+    @page{size:A4;margin:0;}
+  }
+  input#photoInput{display:none;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="mark">EU</span>
+    <span>Europass Builder<br><small>CV &amp; Cover Letter — human-ready and ATS-ready</small></span>
+  </div>
+  <div class="doctabs">
+    <button id="tabCvBtn" class="active" onclick="setDoc('cv')">CV</button>
+    <button id="tabClBtn" onclick="setDoc('cl')">Cover Letter</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="toolbtn" onclick="loadDataPrompt()">📂 Load</button>
+  <button class="toolbtn" onclick="saveData()">💾 Save file</button>
+  <button class="toolbtn" onclick="copyAtsText()">📋 Copy ATS text</button>
+  <button class="toolbtn primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+</div>
+
+<div class="app">
+  <!-- ============ EDITOR ============ -->
+  <div class="editor" id="editorCv">
+    <!-- Personal info -->
+    <div class="section">
+      <div class="sechead" onclick="toggleSec(this)"><span>Personal information</span><span class="chev">▾</span></div>
+      <div class="secbody">
+        <div class="photobox">
+          <div class="thumb" id="photoThumb">No photo</div>
+          <div>
+            <label style="margin:0 0 4px;">Photo (optional)</label>
+            <input type="file" id="photoInput" accept="image/*" onchange="onPhoto(event)">
+            <button class="tinybtn" onclick="document.getElementById('photoInput').click()">Upload</button>
+            <button class="tinybtn" onclick="clearPhoto()">Remove</button>
+          </div>
+        </div>
+        <div class="row2">
+          <div><label>First name</label><input type="text" data-bind="p.firstName" placeholder="Ram"></div>
+          <div><label>Last name</label><input type="text" data-bind="p.lastName" placeholder="Sharma"></div>
+        </div>
+        <label>Job title / target role</label>
+        <input type="text" data-bind="p.jobTitle" placeholder="Security Supervisor">
+        <div class="row2">
+          <div><label>Email</label><input type="email" data-bind="p.email" placeholder="you@email.com"></div>
+          <div><label>Phone</label><input type="tel" data-bind="p.phone" placeholder="+971 5X XXX XXXX"></div>
+        </div>
+        <label>Address</label>
+        <input type="text" data-bind="p.address" placeholder="Street, building, area">
+        <div class="row3">
+          <div><label>City</label><input type="text" data-bind="p.city" placeholder="Abu Dhabi"></div>
+          <div><label>Postcode</label><input type="text" data-bind="p.postcode"></div>
+          <div><label>Country</label><input type="text" data-bind="p.country" placeholder="United Arab Emirates"></div>
+        </div>
+        <div class="row2">
+          <div><label>Nationality</label><input type="text" data-bind="p.nationality"></div>
+          <div><label>Date of birth</label><input type="date" data-bind="p.dob"></div>
+        </div>
+        <label>LinkedIn / website (optional)</label>
+        <input type="url" data-bind="p.website" placeholder="linkedin.com/in/...">
+        <label>Driving licence (optional)</label>
+        <input type="text" data-bind="p.licence" placeholder="e.g. Category B">
+      </div>
+    </div>
+
+    <!-- Profile summary -->
+    <div class="section">
+      <div class="sechead" onclick="toggleSec(this)"><span>Professional profile</span><span class="chev">▾</span></div>
+      <div class="secbody">
+        <label>Short summary (2–4 sentences)</label>
+        <textarea data-bind="p.summary" placeholder="Security professional with 5+ years' experience in access control and emergency response across large healthcare facilities..."></textarea>
+      </div>
+    </div>
+
+    <!-- Work experience -->
+    <div class="section">
+      <div class="sechead" onclick="toggleSec(this)"><span>Work experience</span><span class="chev">▾</span></div>
+      <div class="secbody" id="workList"></div>
+      <div style="padding:0 14px 14px;"><button class="addbtn" onclick="addWork()">+ Add work experience</button></div>
+    </div>
+
+    <!-- Education -->
+    <div class="section">
+      <div class="sechead" onclick="toggleSec(this)"><span>Education &amp; training</span><span class="chev">▾</span></div>
+      <div class="secbody" id="eduList"></div>
+      <div style="padding:0 14px 14px;"><button class="addbtn" onclick="addEdu()">+ Add education / training</button></div>
+    </div>
+
+    <!-- Languages -->
+    <div class="section">
+      <div class="sechead" onclick="toggleSec(this)"><span>Language skills</span><span class="chev">▾</span></div>
+      <div class="secbody">
+        <label>Mother tongue</label>
+        <input type="text" data-bind="p.motherTongue" placeholder="Nepali">
+        <label style="margin-top:14px;">Other languages (CEFR self-assessment)</label>
+        <div id="langList"></div>
+        <button class="addbtn" onclick="addLang()">+ Add language</button>
+      </div>
+    </div>
+
+    <!-- Other skills -->
+    <div class="section collapsed">
+      <div class="sechead" onclick="toggleSec(this)"><span>Other skills &amp; competences</span><span class="chev">▾</span></div>
+      <div class="secbody">
+        <label>Digital skills</label>
+        <textarea data-bind="p.digitalSkills" placeholder="MS Office, CCTV monitoring systems, access control software..."></textarea>
+        <label>Communication / organisational skills</label>
+        <textarea data-bind="p.commSkills"></textarea>
+        <label>Additional information (certificates, awards, memberships)</label>
+        <textarea data-bind="p.additional"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="editor" id="editorCl" style="display:none;">
+    <div class="section">
+      <div class="sechead" onclick="toggleSec(this)"><span>Your details</span><span class="chev">▾</span></div>
+      <div class="secbody">
+        <div class="row2">
+          <div><label>Full name</label><input type="text" data-bind="c.name" placeholder="Ram Sharma"></div>
+          <div><label>Phone</label><input type="tel" data-bind="c.phone"></div>
+        </div>
+        <div class="row2">
+          <div><label>Email</label><input type="email" data-bind="c.email"></div>
+          <div><label>City, Country</label><input type="text" data-bind="c.cityCountry" placeholder="Abu Dhabi, UAE"></div>
+        </div>
+        <label>Address (optional)</label>
+        <input type="text" data-bind="c.address">
+      </div>
+    </div>
+    <div class="section">
+      <div class="sechead" onclick="toggleSec(this)"><span>Date &amp; recipient</span><span class="chev">▾</span></div>
+      <div class="secbody">
+        <div class="row2">
+          <div><label>Place</label><input type="text" data-bind="c.place" placeholder="Abu Dhabi"></div>
+          <div><label>Date</label><input type="date" data-bind="c.date"></div>
+        </div>
+        <label>Hiring manager name (optional)</label>
+        <input type="text" data-bind="c.recName" placeholder="Hiring Manager">
+        <label>Company name</label>
+        <input type="text" data-bind="c.recCompany" placeholder="Burjeel Medical City">
+        <label>Company address (optional)</label>
+        <textarea data-bind="c.recAddress" style="min-height:44px;"></textarea>
+      </div>
+    </div>
+    <div class="section">
+      <div class="sechead" onclick="toggleSec(this)"><span>Letter content</span><span class="chev">▾</span></div>
+      <div class="secbody">
+        <label>Subject line</label>
+        <input type="text" data-bind="c.subject" placeholder="Application for Security Supervisor position">
+        <label>Salutation</label>
+        <input type="text" data-bind="c.salutation" placeholder="Dear Hiring Manager,">
+        <label>Opening paragraph — why you're writing</label>
+        <textarea data-bind="c.p1" placeholder="I am writing to apply for the Security Supervisor position advertised on..."></textarea>
+        <label>Middle paragraph — your fit &amp; achievements</label>
+        <textarea data-bind="c.p2" placeholder="In my current role at..., I have..."></textarea>
+        <label>Closing paragraph — call to action</label>
+        <textarea data-bind="c.p3" placeholder="I would welcome the opportunity to discuss..."></textarea>
+        <label>Sign-off</label>
+        <input type="text" data-bind="c.signoff" placeholder="Yours sincerely,">
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PREVIEW ============ -->
+  <div class="preview-pane">
+    <div class="previewhead">
+      <div class="modeswitch">
+        <button id="modeVisual" class="active" onclick="setMode('visual')">Europass style</button>
+        <button id="modeAts" onclick="setMode('ats')">ATS plain-text</button>
+      </div>
+      <div class="previewhint" id="previewHint">Two-column layout for human reviewers. Photo and colour are cosmetic only.</div>
+    </div>
+    <div id="previewMount"></div>
+    <div class="helpline">Everything you type stays in this browser tab only — nothing is uploaded. Use <b>Save file</b> before closing to keep your data, and <b>Load</b> to bring it back next time.</div>
+  </div>
+</div>
+
+<div class="modal-bg" id="loadModalBg">
+  <div class="modal">
+    <h3>Load a saved file</h3>
+    <p>Choose the .json file you previously saved with "Save file". This will replace what's currently in the editor.</p>
+    <input type="file" id="loadFileInput" accept="application/json">
+    <div class="mbtns">
+      <button onclick="closeLoadModal()">Cancel</button>
+      <button class="go" onclick="doLoad()">Load</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= STATE ================= */
+let state = {
+  p:{ firstName:'', lastName:'', jobTitle:'', email:'', phone:'', address:'', city:'', postcode:'', country:'',
+      nationality:'', dob:'', website:'', licence:'', summary:'', motherTongue:'', digitalSkills:'', commSkills:'', additional:'', photo:'' },
+  work:[], edu:[], langs:[],
+  c:{ name:'', phone:'', email:'', cityCountry:'', address:'', place:'', date:'', recName:'', recCompany:'', recAddress:'',
+      subject:'', salutation:'Dear Hiring Manager,', p1:'', p2:'', p3:'', signoff:'Yours sincerely,' }
+};
+let currentDoc = 'cv';
+let currentMode = 'visual';
+const CEFR = ['A1','A2','B1','B2','C1','C2'];
+
+function uid(){ return 'id'+Math.random().toString(36).slice(2,9); }
+
+/* ================= GENERIC BIND ================= */
+function getPath(obj, path){
+  return path.split('.').reduce((o,k)=> (o||{})[k], obj);
+}
+function setPath(obj, path, val){
+  const parts = path.split('.');
+  let o = obj;
+  for(let i=0;i<parts.length-1;i++){ o = o[parts[i]]; }
+  o[parts[parts.length-1]] = val;
+}
+function bindStaticInputs(root){
+  root.querySelectorAll('[data-bind]').forEach(el=>{
+    const path = el.getAttribute('data-bind');
+    el.value = getPath(state, path) || '';
+    el.oninput = ()=>{ setPath(state, path, el.value); render(); };
+  });
+}
+
+/* ================= WORK EXPERIENCE ================= */
+function addWork(){
+  state.work.push({id:uid(), from:'', to:'', current:false, title:'', employer:'', city:'', country:'', desc:''});
+  renderWorkEditor(); render();
+}
+function removeWork(id){ state.work = state.work.filter(w=>w.id!==id); renderWorkEditor(); render(); }
+function renderWorkEditor(){
+  const wrap = document.getElementById('workList');
+  wrap.innerHTML = '';
+  state.work.forEach(w=>{
+    const card = document.createElement('div');
+    card.className = 'entrycard';
+    card.innerHTML = `
+      <button class="rm" onclick="removeWork('${w.id}')">Remove</button>
+      <div class="row2">
+        <div><label>From</label><input type="date" value="${w.from}"></div>
+        <div><label>To</label><input type="date" value="${w.to}" ${w.current?'disabled':''}></div>
+      </div>
+      <div class="check"><input type="checkbox" ${w.current?'checked':''}> Currently working here</div>
+      <label>Job title</label><input type="text" value="${escAttr(w.title)}" placeholder="Security Officer">
+      <label>Employer</label><input type="text" value="${escAttr(w.employer)}" placeholder="Skill Force Security">
+      <div class="row2">
+        <div><label>City</label><input type="text" value="${escAttr(w.city)}"></div>
+        <div><label>Country</label><input type="text" value="${escAttr(w.country)}"></div>
+      </div>
+      <label>Description (one point per line)</label>
+      <textarea placeholder="Controlled access across BMC Main, BCI and LTC buildings...">${escHtml(w.desc)}</textarea>
+    `;
+    const inputs = card.querySelectorAll('input, textarea');
+    const [from, to, curr, title, employer, city, country, desc] = inputs;
+    from.oninput = ()=>{ w.from=from.value; render(); };
+    to.oninput = ()=>{ w.to=to.value; render(); };
+    curr.onchange = ()=>{ w.current=curr.checked; to.disabled=curr.checked; if(curr.checked){w.to='';to.value='';} render(); };
+    title.oninput = ()=>{ w.title=title.value; render(); };
+    employer.oninput = ()=>{ w.employer=employer.value; render(); };
+    city.oninput = ()=>{ w.city=city.value; render(); };
+    country.oninput = ()=>{ w.country=country.value; render(); };
+    desc.oninput = ()=>{ w.desc=desc.value; render(); };
+    wrap.appendChild(card);
+  });
+}
+
+/* ================= EDUCATION ================= */
+function addEdu(){
+  state.edu.push({id:uid(), from:'', to:'', title:'', institution:'', city:'', country:'', desc:''});
+  renderEduEditor(); render();
+}
+function removeEdu(id){ state.edu = state.edu.filter(e=>e.id!==id); renderEduEditor(); render(); }
+function renderEduEditor(){
+  const wrap = document.getElementById('eduList');
+  wrap.innerHTML = '';
+  state.edu.forEach(e=>{
+    const card = document.createElement('div');
+    card.className = 'entrycard';
+    card.innerHTML = `
+      <button class="rm" onclick="removeEdu('${e.id}')">Remove</button>
+      <div class="row2">
+        <div><label>From</label><input type="date" value="${e.from}"></div>
+        <div><label>To</label><input type="date" value="${e.to}"></div>
+      </div>
+      <label>Qualification / course title</label><input type="text" value="${escAttr(e.title)}" placeholder="OSH Competency Certificate">
+      <label>Institution</label><input type="text" value="${escAttr(e.institution)}">
+      <div class="row2">
+        <div><label>City</label><input type="text" value="${escAttr(e.city)}"></div>
+        <div><label>Country</label><input type="text" value="${escAttr(e.country)}"></div>
+      </div>
+      <label>Details (optional)</label>
+      <textarea>${escHtml(e.desc)}</textarea>
+    `;
+    const inputs = card.querySelectorAll('input, textarea');
+    const [from, to, title, institution, city, country, desc] = inputs;
+    from.oninput=()=>{e.from=from.value;render();};
+    to.oninput=()=>{e.to=to.value;render();};
+    title.oninput=()=>{e.title=title.value;render();};
+    institution.oninput=()=>{e.institution=institution.value;render();};
+    city.oninput=()=>{e.city=city.value;render();};
+    country.oninput=()=>{e.country=country.value;render();};
+    desc.oninput=()=>{e.desc=desc.value;render();};
+    wrap.appendChild(card);
+  });
+}
+
+/* ================= LANGUAGES ================= */
+function addLang(){
+  state.langs.push({id:uid(), name:'', listening:'B1', reading:'B1', interaction:'B1', production:'B1', writing:'B1'});
+  renderLangEditor(); render();
+}
+function removeLang(id){ state.langs = state.langs.filter(l=>l.id!==id); renderLangEditor(); render(); }
+function cefrSelect(value){
+  return CEFR.map(l=>`<option value="${l}" ${l===value?'selected':''}>${l}</option>`).join('');
+}
+function renderLangEditor(){
+  const wrap = document.getElementById('langList');
+  wrap.innerHTML = '';
+  state.langs.forEach(l=>{
+    const card = document.createElement('div');
+    card.className = 'entrycard';
+    card.innerHTML = `
+      <button class="rm" onclick="removeLang('${l.id}')">Remove</button>
+      <label>Language</label><input type="text" value="${escAttr(l.name)}" placeholder="English">
+      <div class="langgrid">
+        <div></div>
+        <div><label>Listening</label><select>${cefrSelect(l.listening)}</select></div>
+        <div><label>Reading</label><select>${cefrSelect(l.reading)}</select></div>
+        <div><label>Interaction</label><select>${cefrSelect(l.interaction)}</select></div>
+        <div><label>Production</label><select>${cefrSelect(l.production)}</select></div>
+      </div>
+      <div style="max-width:120px;margin-top:6px;"><label>Writing</label><select>${cefrSelect(l.writing)}</select></div>
+    `;
+    const name = card.querySelector('input');
+    const selects = card.querySelectorAll('select');
+    const [listening, reading, interaction, production, writing] = selects;
+    name.oninput=()=>{l.name=name.value;render();};
+    listening.onchange=()=>{l.listening=listening.value;render();};
+    reading.onchange=()=>{l.reading=reading.value;render();};
+    interaction.onchange=()=>{l.interaction=interaction.value;render();};
+    production.onchange=()=>{l.production=production.value;render();};
+    writing.onchange=()=>{l.writing=writing.value;render();};
+    wrap.appendChild(card);
+  });
+}
+
+function escAttr(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDate(iso){
+  if(!iso) return '';
+  const [y,m] = iso.split('-');
+  if(!m) return iso;
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[parseInt(m,10)-1] + ' ' + y;
+}
+function fmtDateLong(iso){
+  if(!iso) return '';
+  const d = new Date(iso+'T00:00:00');
+  if(isNaN(d)) return iso;
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+}
+
+/* ================= PHOTO ================= */
+function onPhoto(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    state.p.photo = reader.result;
+    document.getElementById('photoThumb').innerHTML = `<img src="${reader.result}">`;
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+function clearPhoto(){
+  state.p.photo = '';
+  document.getElementById('photoThumb').innerHTML = 'No photo';
+  document.getElementById('photoInput').value = '';
+  render();
+}
+
+/* ================= SECTION COLLAPSE ================= */
+function toggleSec(headEl){
+  headEl.parentElement.classList.toggle('collapsed');
+}
+
+/* ================= DOC / MODE SWITCH ================= */
+function setDoc(doc){
+  currentDoc = doc;
+  document.getElementById('tabCvBtn').classList.toggle('active', doc==='cv');
+  document.getElementById('tabClBtn').classList.toggle('active', doc==='cl');
+  document.getElementById('editorCv').style.display = doc==='cv' ? 'block':'none';
+  document.getElementById('editorCl').style.display = doc==='cl' ? 'block':'none';
+  document.getElementById('previewHint').textContent = doc==='cv'
+    ? (currentMode==='visual' ? 'Two-column layout for human reviewers. Photo and colour are cosmetic only.' : 'Single-column, no tables, no graphics — built for resume parsers and applicant tracking systems.')
+    : (currentMode==='visual' ? 'Formatted business letter for printing or emailing as a PDF.' : 'Plain text version — safe to paste into an online application form.');
+  render();
+}
+function setMode(mode){
+  currentMode = mode;
+  document.getElementById('modeVisual').classList.toggle('active', mode==='visual');
+  document.getElementById('modeAts').classList.toggle('active', mode==='ats');
+  setDoc(currentDoc);
+}
+
+/* ================= RENDER ================= */
+function render(){
+  const mount = document.getElementById('previewMount');
+  if(currentDoc==='cv'){
+    mount.innerHTML = currentMode==='visual' ? renderCvVisual() : renderCvAts();
+  } else {
+    mount.innerHTML = currentMode==='visual' ? renderClVisual() : renderClAts();
+  }
+}
+
+function fullName(){
+  const n = (state.p.firstName+' '+state.p.lastName).trim();
+  return n || 'Your Name';
+}
+
+function renderCvVisual(){
+  const p = state.p;
+  const initials = ((p.firstName||' ')[0]+(p.lastName||' ')[0]).toUpperCase().trim();
+  const photoHtml = p.photo ? `<img src="${p.photo}">` : `<span class="ph-init">${initials||'?'}</span>`;
+
+  let contactHtml = '';
+  const addLine = (label, val)=>{ if(val) contactHtml += `<div class="cv-contact-item"><b>${label}</b>${escHtml(val)}</div>`; };
+  addLine('Email', p.email);
+  addLine('Phone', p.phone);
+  const addrFull = [p.address, [p.city,p.postcode].filter(Boolean).join(' '), p.country].filter(Boolean).join(', ');
+  addLine('Address', addrFull);
+  addLine('Website', p.website);
+  addLine('Nationality', p.nationality);
+  if(p.dob) addLine('Date of birth', fmtDateLong(p.dob));
+  addLine('Driving licence', p.licence);
+
+  let langHtml = '';
+  if(p.motherTongue) langHtml += `<div class="cv-lang-row"><div class="cv-lang-name">${escHtml(p.motherTongue)}</div><div class="cv-lang-cefr"><span>Mother tongue</span></div></div>`;
+  state.langs.forEach(l=>{
+    if(!l.name) return;
+    langHtml += `<div class="cv-lang-row"><div class="cv-lang-name">${escHtml(l.name)}</div>
+      <div class="cv-lang-cefr">
+        <span>Listening ${l.listening}</span><span>Reading ${l.reading}</span>
+        <span>Interaction ${l.interaction}</span><span>Production ${l.production}</span><span>Writing ${l.writing}</span>
+      </div></div>`;
+  });
+
+  let workHtml = state.work.length ? '' : '<div class="empty-note">Add your work experience on the left.</div>';
+  state.work.forEach(w=>{
+    if(!w.title && !w.employer) return;
+    const dateRange = `${fmtDate(w.from)||'—'} – ${w.current ? 'Present' : (fmtDate(w.to)||'—')}`;
+    workHtml += `<div class="cv-entry">
+      <div class="dates">${dateRange}</div>
+      <div class="content">
+        <div class="title">${escHtml(w.title)}</div>
+        <div class="org">${escHtml(w.employer)}${w.city? ', '+escHtml(w.city):''}${w.country? ', '+escHtml(w.country):''}</div>
+        <div class="desc">${escHtml(w.desc)}</div>
+      </div>
+    </div>`;
+  });
+
+  let eduHtml = state.edu.length ? '' : '<div class="empty-note">Add your education / training on the left.</div>';
+  state.edu.forEach(e=>{
+    if(!e.title && !e.institution) return;
+    const dateRange = `${fmtDate(e.from)||'—'} – ${fmtDate(e.to)||'—'}`;
+    eduHtml += `<div class="cv-entry">
+      <div class="dates">${dateRange}</div>
+      <div class="content">
+        <div class="title">${escHtml(e.title)}</div>
+        <div class="org">${escHtml(e.institution)}${e.city? ', '+escHtml(e.city):''}${e.country? ', '+escHtml(e.country):''}</div>
+        <div class="desc">${escHtml(e.desc)}</div>
+      </div>
+    </div>`;
+  });
+
+  let skillsHtml = '';
+  if(p.digitalSkills) skillsHtml += `<div class="cv-skillsline"><b>Digital skills:</b> ${escHtml(p.digitalSkills)}</div>`;
+  if(p.commSkills) skillsHtml += `<div class="cv-skillsline"><b>Communication &amp; organisational skills:</b> ${escHtml(p.commSkills)}</div>`;
+  if(p.additional) skillsHtml += `<div class="cv-skillsline"><b>Additional information:</b> ${escHtml(p.additional)}</div>`;
+
+  return `
+  <div class="page">
+    <div class="cv-side">
+      <div class="cv-photo">${photoHtml}</div>
+      <h3>Contact</h3>
+      ${contactHtml || '<div class="empty-note" style="color:#b9cced;">Fill in your details</div>'}
+      ${langHtml ? `<h3>Languages</h3>${langHtml}` : ''}
+    </div>
+    <div class="cv-main">
+      <div class="cv-name">${escHtml(fullName())}</div>
+      ${p.jobTitle ? `<div class="cv-jobtitle">${escHtml(p.jobTitle)}</div>` : ''}
+      ${p.summary ? `<div class="cv-profile">${escHtml(p.summary)}</div>` : ''}
+      <div class="cv-section"><h2>Work experience</h2>${workHtml}</div>
+      <div class="cv-section"><h2>Education &amp; training</h2>${eduHtml}</div>
+      ${skillsHtml ? `<div class="cv-section"><h2>Skills</h2>${skillsHtml}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderCvAts(){
+  const p = state.p;
+  const addrFull = [p.address, [p.city,p.postcode].filter(Boolean).join(' '), p.country].filter(Boolean).join(', ');
+  let contactLine = [p.email, p.phone, addrFull, p.website].filter(Boolean).join('   |   ');
+
+  let workHtml = '';
+  state.work.forEach(w=>{
+    if(!w.title && !w.employer) return;
+    const dateRange = `${fmtDate(w.from)||''} - ${w.current ? 'Present' : (fmtDate(w.to)||'')}`;
+    workHtml += `<div class="ats-entry">
+      <div class="l1">${escHtml(w.title)} — ${escHtml(w.employer)}</div>
+      <div class="l2">${[w.city,w.country].filter(Boolean).join(', ')} | ${dateRange}</div>
+      <div class="desc">${escHtml(w.desc)}</div>
+    </div>`;
+  });
+  let eduHtml = '';
+  state.edu.forEach(e=>{
+    if(!e.title && !e.institution) return;
+    const dateRange = `${fmtDate(e.from)||''} - ${fmtDate(e.to)||''}`;
+    eduHtml += `<div class="ats-entry">
+      <div class="l1">${escHtml(e.title)} — ${escHtml(e.institution)}</div>
+      <div class="l2">${[e.city,e.country].filter(Boolean).join(', ')} | ${dateRange}</div>
+      <div class="desc">${escHtml(e.desc)}</div>
+    </div>`;
+  });
+
+  let langLine = '';
+  const langParts = [];
+  if(p.motherTongue) langParts.push(`${p.motherTongue} (native)`);
+  state.langs.forEach(l=>{ if(l.name) langParts.push(`${l.name} (${l.listening}/${l.reading}/${l.interaction}/${l.production}/${l.writing})`); });
+  if(langParts.length) langLine = langParts.join('; ');
+
+  return `
+  <div class="ats-page">
+    <h1>${escHtml(fullName())}</h1>
+    <div class="atsline">${escHtml(p.jobTitle||'')}</div>
+    <div class="atsline">${escHtml(contactLine)}</div>
+
+    ${p.summary ? `<h2>Summary</h2><div>${escHtml(p.summary)}</div>` : ''}
+
+    <h2>Work Experience</h2>
+    ${workHtml || '<div>—</div>'}
+
+    <h2>Education and Training</h2>
+    ${eduHtml || '<div>—</div>'}
+
+    ${langLine ? `<h2>Languages</h2><div>${escHtml(langLine)}</div>` : ''}
+    ${p.digitalSkills ? `<h2>Digital Skills</h2><div>${escHtml(p.digitalSkills)}</div>` : ''}
+    ${p.commSkills ? `<h2>Skills</h2><div>${escHtml(p.commSkills)}</div>` : ''}
+    ${p.licence ? `<h2>Driving Licence</h2><div>${escHtml(p.licence)}</div>` : ''}
+    ${p.additional ? `<h2>Additional Information</h2><div>${escHtml(p.additional)}</div>` : ''}
+  </div>`;
+}
+
+function renderClVisual(){
+  const c = state.c;
+  const senderBlock = [c.name, c.address, c.cityCountry, c.phone, c.email].filter(Boolean).join('\n');
+  const recBlock = [c.recName, c.recCompany, c.recAddress].filter(Boolean).join('\n');
+  const dateLine = [c.place, c.date ? fmtDateLong(c.date) : ''].filter(Boolean).join(', ');
+  return `
+  <div class="cl-page">
+    <div class="cl-bar"></div>
+    <div class="cl-sender"><span class="snm">${escHtml(c.name||'Your Name')}</span>${senderBlock ? '\n'+escHtml(senderBlock.replace((c.name||'')+'\n','')):''}</div>
+    <div class="cl-dateplace">${escHtml(dateLine)}</div>
+    ${recBlock ? `<div class="cl-recipient">${escHtml(recBlock)}</div>` : ''}
+    ${c.subject ? `<div class="cl-subject">Re: ${escHtml(c.subject)}</div>` : ''}
+    <div class="cl-body">
+      ${c.salutation ? `<p>${escHtml(c.salutation)}</p>` : ''}
+      ${c.p1 ? `<p>${escHtml(c.p1)}</p>` : ''}
+      ${c.p2 ? `<p>${escHtml(c.p2)}</p>` : ''}
+      ${c.p3 ? `<p>${escHtml(c.p3)}</p>` : ''}
+    </div>
+    <div class="cl-sign">${escHtml(c.signoff||'')}<br><br><b>${escHtml(c.name||'')}</b></div>
+  </div>`;
+}
+
+function clAtsText(){
+  const c = state.c;
+  const senderBlock = [c.name, c.address, c.cityCountry, c.phone, c.email].filter(Boolean).join('\n');
+  const recBlock = [c.recName, c.recCompany, c.recAddress].filter(Boolean).join('\n');
+  const dateLine = [c.place, c.date ? fmtDateLong(c.date) : ''].filter(Boolean).join(', ');
+  const parts = [
+    senderBlock, '', dateLine, '', recBlock, '',
+    c.subject ? 'Re: '+c.subject : '', '',
+    c.salutation, '', c.p1, '', c.p2, '', c.p3, '', c.signoff, '', c.name
+  ];
+  return parts.filter((x,i)=> x!==undefined).join('\n').replace(/\n{3,}/g,'\n\n');
+}
+function renderClAts(){
+  return `<div class="ats-cl-page">${escHtml(clAtsText())}</div>`;
+}
+
+function cvAtsText(){
+  const p = state.p;
+  const addrFull = [p.address, [p.city,p.postcode].filter(Boolean).join(' '), p.country].filter(Boolean).join(', ');
+  const contactLine = [p.email, p.phone, addrFull, p.website].filter(Boolean).join('   |   ');
+  const lines = [fullName(), p.jobTitle||'', contactLine, ''];
+
+  if(p.summary){ lines.push('SUMMARY',''); lines.push(p.summary); lines.push(''); }
+
+  lines.push('WORK EXPERIENCE','');
+  const workRows = state.work.filter(w=>w.title||w.employer);
+  if(!workRows.length){ lines.push('—',''); }
+  workRows.forEach(w=>{
+    const dateRange = `${fmtDate(w.from)||''} - ${w.current ? 'Present' : (fmtDate(w.to)||'')}`;
+    lines.push(`${w.title} — ${w.employer}`);
+    lines.push(`${[w.city,w.country].filter(Boolean).join(', ')} | ${dateRange}`);
+    if(w.desc) lines.push(w.desc);
+    lines.push('');
+  });
+
+  lines.push('EDUCATION AND TRAINING','');
+  const eduRows = state.edu.filter(e=>e.title||e.institution);
+  if(!eduRows.length){ lines.push('—',''); }
+  eduRows.forEach(e=>{
+    const dateRange = `${fmtDate(e.from)||''} - ${fmtDate(e.to)||''}`;
+    lines.push(`${e.title} — ${e.institution}`);
+    lines.push(`${[e.city,e.country].filter(Boolean).join(', ')} | ${dateRange}`);
+    if(e.desc) lines.push(e.desc);
+    lines.push('');
+  });
+
+  const langParts = [];
+  if(p.motherTongue) langParts.push(`${p.motherTongue} (native)`);
+  state.langs.forEach(l=>{ if(l.name) langParts.push(`${l.name} (${l.listening}/${l.reading}/${l.interaction}/${l.production}/${l.writing})`); });
+  if(langParts.length){ lines.push('LANGUAGES','', langParts.join('; '), ''); }
+
+  if(p.digitalSkills){ lines.push('DIGITAL SKILLS','', p.digitalSkills, ''); }
+  if(p.commSkills){ lines.push('SKILLS','', p.commSkills, ''); }
+  if(p.licence){ lines.push('DRIVING LICENCE','', p.licence, ''); }
+  if(p.additional){ lines.push('ADDITIONAL INFORMATION','', p.additional, ''); }
+
+  return lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+
+/* ================= COPY / SAVE / LOAD ================= */
+function legacyCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copyAtsText(){
+  const text = currentDoc==='cv' ? cvAtsText() : clAtsText();
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false){
+    navigator.clipboard.writeText(text).then(()=>{
+      flashHint('Copied plain-text version to clipboard.');
+    }).catch(()=>{
+      flashHint(legacyCopy(text) ? 'Copied plain-text version to clipboard.' : 'Could not copy automatically — select the ATS preview text manually.');
+    });
+  } else {
+    flashHint(legacyCopy(text) ? 'Copied plain-text version to clipboard.' : 'Could not copy automatically — select the ATS preview text manually.');
+  }
+}
+function flashHint(msg){
+  const el = document.getElementById('previewHint');
+  const old = el.textContent;
+  el.textContent = msg;
+  setTimeout(()=>{ el.textContent = old; }, 2200);
+}
+
+function saveData(){
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const nm = (state.p.firstName||'europass') + '-' + (state.p.lastName||'data');
+  a.href = url;
+  a.download = nm.toLowerCase().replace(/\s+/g,'-') + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function loadDataPrompt(){ document.getElementById('loadModalBg').classList.add('show'); }
+function closeLoadModal(){ document.getElementById('loadModalBg').classList.remove('show'); document.getElementById('loadFileInput').value=''; }
+function doLoad(){
+  const f = document.getElementById('loadFileInput').files[0];
+  if(!f){ closeLoadModal(); return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const loaded = JSON.parse(reader.result);
+      state = Object.assign({p:{},work:[],edu:[],langs:[],c:{}}, loaded);
+      rebuildEditors();
+      closeLoadModal();
+    }catch(e){
+      alert('This file could not be read. Please choose a .json file saved from this tool.');
+    }
+  };
+  reader.readAsText(f);
+}
+function rebuildEditors(){
+  bindStaticInputs(document.getElementById('editorCv'));
+  bindStaticInputs(document.getElementById('editorCl'));
+  if(state.p.photo){ document.getElementById('photoThumb').innerHTML = `<img src="${state.p.photo}">`; }
+  else { document.getElementById('photoThumb').innerHTML = 'No photo'; }
+  renderWorkEditor();
+  renderEduEditor();
+  renderLangEditor();
+  render();
+}
+
+/* ================= INIT ================= */
+window.onload = ()=>{
+  bindStaticInputs(document.getElementById('editorCv'));
+  bindStaticInputs(document.getElementById('editorCl'));
+  addWork(); addEdu(); addLang();
+  render();
+};
+</script>
+</body>
+</html>
